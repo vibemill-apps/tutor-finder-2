@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ tutor.subject }} with {{ tutor.username }}{% endblock %}
+{% block content %}
+<div style="max-width: 720px; margin: 0 auto;">
+    <a href="/" style="color: #64748b; text-decoration: none; font-size: 0.9rem;">&larr; Back to browse</a>
+    
+    <div class="card" style="margin-top: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap;">
+            <div>
+                <h1 style="font-size: 1.6rem; font-weight: 700;">{{ tutor.subject }}</h1>
+                <p style="margin-top: 4px; font-size: 1.05rem;">👩‍🏫 {{ tutor.username }} • 🎓 {{ tutor.campus or 'Campus not listed' }}</p>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 1.4rem; font-weight: 700; color: #059669;">${{ tutor.hourly_rate }}/hr</span>
+            </div>
+        </div>
+        
+        <hr style="margin: 18px 0; border: none; border-top: 1px solid #e2e8f0;">
+        
+        <div style="margin-bottom: 16px;">
+            <h3 style="font-weight: 600; margin-bottom: 6px;">📖 About</h3>
+            <p>{{ tutor.bio or 'No bio provided yet.' }}</p>
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+            <h3 style="font-weight: 600; margin-bottom: 6px;">🎓 Qualifications</h3>
+            <p>{{ tutor.qualifications or 'None listed.' }}</p>
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+            <h3 style="font-weight: 600; margin-bottom: 6px;">📅 Availability</h3>
+            <p>{{ tutor.availability or 'To be arranged.' }}</p>
+        </div>
+        
+        <div style="margin-top: 24px; padding: 16px; background: #f8fafc; border-radius: 10px;">
+            <p style="font-weight: 600; margin-bottom: 4px;">✉️ Interested in this tutor?</p>
+            <p class="text-muted">Send a message or book directly — no payment needed. Discuss rates and schedule.</p>
+            {% if session.user_id %}
+                <a href="mailto:?subject=Tutoring%20with%20{{ tutor.username }}&body=Hi%20{{ tutor.username }}%2C%20I'd%20like%20to%20schedule%20a%20session%20for%20{{ tutor.subject }}." class="btn-primary" style="display: inline-block; margin-top: 10px; text-decoration: none;">✉️ Express Interest</a>
+            {% else %}
+                <p class="text-muted" style="margin-top: 8px;"><a href="/login">Log in</a> to contact this tutor.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Reviews -->
+    <h2 style="margin: 32px 0 16px; font-weight: 600;">⭐ Reviews</h2>
+
+    {% if session.user_id %}
+        <div class="card" style="margin-bottom: 20px;">
+            <h3 style="font-weight: 600; margin-bottom: 12px;">Leave a review</h3>
+            <form method="POST" action="/review/{{ tutor.id }}">
+                <label>Rating</label>
+                <select name="rating" style="margin-bottom: 8px;">
+                    <option value="5">⭐⭐⭐⭐⭐</option>
+                    <option value="4">⭐⭐⭐⭐</option>
+                    <option value="3" selected>⭐⭐⭐</option>
+                    <option value="2">⭐⭐</option>
+                    <option value="1">⭐</option>
+                </select>
+                <label>Comment (optional)</label>
+                <textarea name="comment" rows="3" placeholder="Share your experience..."></textarea>
+                <button type="submit" class="btn-primary" style="margin-top: 12px;">Submit Review</button>
+            </form>
+        </div>
+    {% else %}
+        <p class="text-muted" style="margin-bottom: 16px;"><a href="/login">Log in</a> to leave a review.</p>
+    {% endif %}
+
+    {% if reviews %}
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            {% for r in reviews %}
+                <div class="card" style="padding: 16px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <strong>{{ r.username }}</strong>
+                        <span class="star">{{ '\u2b50' * r.rating }}{{ '\u2606' * (5 - r.rating) }}</span>
+                    </div>
+                    {% if r.comment %}
+                        <p style="margin-top: 6px;">{{ r.comment }}</p>
+                    {% endif %}
+                    <p class="text-muted" style="font-size: 0.8rem; margin-top: 8px;">{{ r.created[:10] }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">No reviews yet. Be the first!</p>
+    {% endif %}
+</div>
+{% endblock %}
