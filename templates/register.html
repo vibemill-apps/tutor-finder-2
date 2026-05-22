@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<div style="max-width: 440px; margin: 0 auto;">
+    <h1 style="font-size: 1.6rem; font-weight: 700; margin-bottom: 20px;">👤 Create account</h1>
+    <div class="card">
+        <form method="POST" action="/register">
+            <label>Username *</label>
+            <input type="text" name="username" required>
+            <label>Password *</label>
+            <input type="password" name="password" required>
+            <label>Campus</label>
+            <input type="text" name="campus" placeholder="e.g. State University">
+            <button type="submit" class="btn-primary" style="margin-top: 20px; width: 100%;">Sign Up</button>
+        </form>
+    </div>
+    <p class="text-muted" style="margin-top: 12px; text-align: center;">
+        Already have an account? <a href="/login">Log in</a>.
+    </p>
+</div>
+{% endblock %}
